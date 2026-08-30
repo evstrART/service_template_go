@@ -181,11 +181,18 @@ sedi 's/, bootstrap$//' Makefile
 # ------------------------------------------------------------- 5. re-init git --
 if [ "$DO_GIT" -eq 1 ]; then
 	info "==> re-initialising git"
+	ORIGIN_URL="$(git remote get-url origin 2>/dev/null || true)"
 	rm -rf .git
 	git init -q -b main
 	git add -A
 	git commit -q -m "chore: bootstrap from service_template_go"
-	info "done — single commit on 'main':"
+	if [ -n "$ORIGIN_URL" ]; then
+		git remote add origin "$ORIGIN_URL"
+		info "done — single commit on 'main'; origin kept ($ORIGIN_URL)."
+		info "push with:  git push -f origin main"
+	else
+		info "done — single commit on 'main'. Add your remote, then:  git push -f origin main"
+	fi
 	git --no-pager log --oneline
 else
 	info "done (git left untouched, --no-git)"

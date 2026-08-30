@@ -7,28 +7,34 @@ bootstrap time.
 
 ## Start a new service
 
-### 1. Get the code without the template's history
+### 1. Create the repo from the template
 
-Either use GitHub's **"Use this template"** button (Settings → *Template
-repository* must be enabled on this repo), or:
+On GitHub: **Use this template → Create a new repository**. You get
+`you/my-svc` with a single `Initial commit` and none of the template's
+history. Then clone it:
 
 ```sh
-git clone --depth 1 git@github.com:evstrART/service_template_go.git my-svc
-cd my-svc && rm -rf .git
+git clone git@github.com:you/my-svc.git
+cd my-svc
 ```
 
 ### 2. Bootstrap
 
+Optional args are shown in `[ ]` — don't type the brackets.
+
 ```sh
-./scripts/bootstrap.sh --module github.com/you/my-svc \
-    [--name my-svc] \
+./scripts/bootstrap.sh --module github.com/you/my-svc [--name my-svc] \
     [--no-postgres] [--no-redis] [--no-mq] [--no-grpc]
 ```
 
 This rewrites the module path and service name, removes the components you
 opted out of, runs `go mod tidy && go mod vendor && go build ./...`, deletes
 the template-only files (this README, `scripts/`, `docs/`) and re-initialises
-git with a **single `chore: bootstrap` commit**.
+git with a **single `chore: bootstrap` commit**, keeping your `origin`.
+
+```sh
+git push -f origin main   # overwrites GitHub's Initial commit
+```
 
 > `go_kit` is a private module — make sure `GOPRIVATE=github.com/evstrART/*`
 > is set and your git credentials can read it. The script exports `GOPRIVATE`
