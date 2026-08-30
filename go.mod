@@ -2,9 +2,6 @@ module service_tpl_go
 
 go 1.26.3
 
-// TODO: remove once github.com/evstrART/go_kit v0.1.0 is tagged and pushed.
-replace github.com/evstrART/go_kit => ../go_kit
-
 require (
 	github.com/evstrART/go_kit v0.1.0
 	github.com/gofiber/fiber/v2 v2.52.10

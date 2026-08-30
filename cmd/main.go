@@ -29,14 +29,13 @@ var globalFlags = []cli.Flag{
 	},
 }
 
-// TODO: actualize it
+// TODO: actualize swagger metadata for your service.
 
 // @Version 1.0.0
-// @Title Service template backend API
+// @Title service-template backend API
 // @Description API usually works as expected. But sometimes its not true.
-// @ContactName Kvadra OS Team
-// @Server https://kc-dev.dev.yadro.com https k8s server
-// @Server http://kc-dev.dev.yadro.com http k8s server
+// @ContactName service-template team
+// @Server http://localhost:8080 local
 // @Security AuthorizationHeader Bearer token // TODO: if you need it
 func main() {
 	defer func() {
@@ -46,7 +45,7 @@ func main() {
 	}()
 
 	app := &cli.App{
-		Usage: "KVADRACLOUD service_tpl_go",
+		Usage: "service-template",
 		Commands: []*cli.Command{
 			&server.Cmd,
 			&migrate.Cmd,
@@ -57,7 +56,7 @@ func main() {
 			return cli.ShowAppHelp(c)
 		},
 		Before: func(ctx *cli.Context) error {
-			serviceName := "service_tpl_go"
+			serviceName := "service-template"
 
 			// place to configure some global stuff
 			if ctx.Bool("debug") {

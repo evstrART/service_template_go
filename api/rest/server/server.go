@@ -8,7 +8,7 @@ type Resolver struct {
 
 const (
 	// TODO: update API Path. Use kebab-case!
-	APIPrefix  = "service_tpl_go/api"
+	APIPrefix  = "service-template/api"
 	APIVersion = "v1"
 	pathPrefix = APIPrefix + "/" + APIVersion
 )

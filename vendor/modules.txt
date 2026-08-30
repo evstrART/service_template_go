@@ -75,7 +75,7 @@ github.com/cpuguy83/go-md2man/v2/md2man
 # github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f
 ## explicit
 github.com/dgryski/go-rendezvous
-# github.com/evstrART/go_kit v0.1.0 => ../go_kit
+# github.com/evstrART/go_kit v0.1.0
 ## explicit; go 1.26.3
 github.com/evstrART/go_kit/logger
 github.com/evstrART/go_kit/mq
@@ -606,4 +606,3 @@ google.golang.org/protobuf/runtime/protoimpl
 google.golang.org/protobuf/types/known/anypb
 google.golang.org/protobuf/types/known/durationpb
 google.golang.org/protobuf/types/known/timestamppb
-# github.com/evstrART/go_kit => ../go_kit

@@ -9,7 +9,6 @@ PKG_VERSION?=0.0.0
 COMMIT=`git rev-parse --short HEAD`
 PKG_LIST := $(shell go list ./... | grep -v -e /vendor/ -e /api/design -e /scan/logos -e /grpcapi/config/restore_validate )
 GO_FILES := $(shell find . -name '*.go' | grep -v -e /vendor/ -e _test.goy)
-SERVICE_NAME=test_service # TODO: change it
 
 # docker build variables
 CONTAINER_NAME=
@@ -22,7 +21,7 @@ DEV_VERSION=$$(git rev-list --count HEAD)
 TEST_FLAGS=-count=1
 BUILD_FLAGS=
 
-.PHONY: lint, tests, coverage, docker, dev, fmt, docs-generate, wire, run, init
+.PHONY: lint, tests, coverage, docker, dev, fmt, docs-generate, wire, run, bootstrap
 
 all: 
 
@@ -58,8 +57,8 @@ wire:
 run:
 	go run cmd/main.go server
 
-init:
-	find . -type f \( ! -regex '.*/\..*' ! -regex './Makefile' \) -exec sed -i "s/service_tpl_go/$(SERVICE_NAME)/g" {} +
+bootstrap: ## Turn this template into a new service: make bootstrap ARGS="--module github.com/you/my-svc"
+	./scripts/bootstrap.sh $(ARGS)
 
 lint-arch:
 	go-arch-lint check

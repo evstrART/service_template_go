@@ -11,7 +11,8 @@ COPY . .
 RUN go build -o ./app ./cmd/main.go
 
 # Run service
-FROM harbor.dev.yadro.com/external/alpine:3.22.1
+# TODO: point this at your own base image / registry mirror if needed.
+FROM alpine:3.22
 
 COPY --from=build /src/app ./app
 
@@ -19,6 +20,6 @@ USER nobody:nogroup
 
 CMD ["./app"]
 
-# TODO: fix healthcheck to your path
+# TODO: fix healthcheck host/port to match your server-host / server-metrics-port.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD curl -f http://0.0.0.0:9008/service_tpl_go/api/v1/ping || exit 1
+  CMD curl -f http://0.0.0.0:8080/service-template/api/v1/ping || exit 1

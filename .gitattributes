@@ -1,0 +1,4 @@
+# Normalise line endings for our own sources, leave vendored code byte-for-byte.
+* text=auto eol=lf
+/vendor/** -text
+go.sum -text
