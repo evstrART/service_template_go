@@ -3,13 +3,18 @@
 # bootstrap.sh — turn this template into a fresh service with a clean git history.
 #
 # Usage:
+#   ./scripts/bootstrap.sh                      # full service, module from git origin
 #   ./scripts/bootstrap.sh --module github.com/you/my-svc [--name my-svc] \
 #       [--no-postgres] [--no-redis] [--no-mq] [--no-grpc] \
 #       [--no-git] [--force]
 #
+# With no --module it is derived from `git remote get-url origin`, or failing
+# that from $MODULE_PREFIX (default github.com/evstrART) + the directory name.
+# --name defaults to the last segment of the module.
+#
 # What it does:
-#   1. rewrites the Go module path (service_tpl_go -> --module)
-#   2. rewrites the service name placeholder (service-template -> --name)
+#   1. rewrites the Go module path (service_tpl_go -> module)
+#   2. rewrites the service name placeholder (service-template -> name)
 #   3. removes the infrastructure components you opted out of
 #   4. runs `go mod tidy && go mod vendor && gofmt && go build ./...`
 #   5. deletes template-only files (this script, README, docs/)
@@ -25,7 +30,7 @@ err()  { printf '\033[31m%s\033[0m\n' "$*" >&2; }
 info() { printf '\033[36m%s\033[0m\n' "$*"; }
 die()  { err "$*"; exit 1; }
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '3,21p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 # portable in-place sed
 if sed --version >/dev/null 2>&1; then SEDI=(sed -i); else SEDI=(sed -i ''); fi
@@ -58,8 +63,29 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
-[ -n "$MODULE" ] || die "--module is required (e.g. --module github.com/you/my-svc)"
 [ -f "go.mod" ] && [ -d "api/inject" ] || die "run this from the repository root"
+
+# derive the module path when it was not passed explicitly
+if [ -z "$MODULE" ]; then
+	origin="$(git remote get-url origin 2>/dev/null || true)"
+	if [ -n "$origin" ]; then
+		# git@host:owner/repo.git | https://[user@]host/owner/repo.git -> host/owner/repo
+		MODULE="$(printf '%s\n' "$origin" \
+			| sed -e 's#^git@\([^:]*\):#\1/#' \
+			      -e 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##' \
+			      -e 's#^[^/]*@##' \
+			      -e 's#\.git$##' \
+			      -e 's#/*$##')"
+	else
+		MODULE="${MODULE_PREFIX:-github.com/evstrART}/$(basename "$PWD")"
+	fi
+	info "module auto-detected: $MODULE"
+fi
+
+case "$MODULE" in
+	*/*) : ;;
+	*) die "could not derive a module path; pass --module github.com/you/my-svc" ;;
+esac
 
 # default --name = last path segment of the module, sanitised to kebab-case
 if [ -z "$NAME" ]; then
@@ -182,16 +208,17 @@ sedi 's/, bootstrap$//' Makefile
 if [ "$DO_GIT" -eq 1 ]; then
 	info "==> re-initialising git"
 	ORIGIN_URL="$(git remote get-url origin 2>/dev/null || true)"
+	BRANCH="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo main)"
 	rm -rf .git
-	git init -q -b main
+	git init -q -b "$BRANCH"
 	git add -A
 	git commit -q -m "chore: bootstrap from service_template_go"
 	if [ -n "$ORIGIN_URL" ]; then
 		git remote add origin "$ORIGIN_URL"
-		info "done — single commit on 'main'; origin kept ($ORIGIN_URL)."
-		info "push with:  git push -f origin main"
+		info "done — single commit on '$BRANCH'; origin kept ($ORIGIN_URL)."
+		info "push with:  git push -f origin $BRANCH"
 	else
-		info "done — single commit on 'main'. Add your remote, then:  git push -f origin main"
+		info "done — single commit on '$BRANCH'. Add your remote, then:  git push -f origin $BRANCH"
 	fi
 	git --no-pager log --oneline
 else

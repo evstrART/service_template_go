@@ -20,17 +20,26 @@ cd my-svc
 
 ### 2. Bootstrap
 
-Optional args are shown in `[ ]` — don't type the brackets.
+Full service — module path and name are taken from the git `origin`:
 
 ```sh
-./scripts/bootstrap.sh --module github.com/you/my-svc [--name my-svc] \
-    [--no-postgres] [--no-redis] [--no-mq] [--no-grpc]
+make bootstrap
+```
+
+Partial service — pass the components to drop (optional args shown in `[ ]`,
+don't type the brackets):
+
+```sh
+make bootstrap ARGS="[--no-postgres] [--no-redis] [--no-mq] [--no-grpc]"
+# or call the script directly with an explicit module / name:
+./scripts/bootstrap.sh --module github.com/you/my-svc [--name my-svc] [--no-mq]
 ```
 
 This rewrites the module path and service name, removes the components you
 opted out of, runs `go mod tidy && go mod vendor && go build ./...`, deletes
 the template-only files (this README, `scripts/`, `docs/`) and re-initialises
-git with a **single `chore: bootstrap` commit**, keeping your `origin`.
+git with a **single `chore: bootstrap` commit**, keeping your `origin` and
+branch.
 
 ```sh
 git push -f origin main   # overwrites GitHub's Initial commit

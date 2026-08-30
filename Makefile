@@ -57,7 +57,7 @@ wire:
 run:
 	go run cmd/main.go server
 
-bootstrap: ## Turn this template into a new service: make bootstrap ARGS="--module github.com/you/my-svc"
+bootstrap: ## Turn this template into a new full service (module from git origin). Partial: make bootstrap ARGS="--no-redis --no-mq"
 	./scripts/bootstrap.sh $(ARGS)
 
 lint-arch:
