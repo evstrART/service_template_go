@@ -1,0 +1,91 @@
+version: 3
+workdir: .
+allow:
+  depOnAnyVendor: true
+  ignoreNotFoundComponents: true
+
+exclude:
+  - "api/**/inject"
+  - vendor
+  - tools
+  - tests
+excludeFiles:
+  - "^.*_test\\.go$"
+  - "^.*\/test\/.*$"
+
+components:
+  main: { in: cmd/** }
+  core: { in: internal/core/** }
+  services: { in: internal/service/** }
+  stores: { in: internal/data/store/** }
+  qobjects: { in: internal/data/qobject/** }
+  gateways: { in: internal/gateway/** }
+  pkg: { in: pkg/** }
+  api: { in: api/** }
+  schema: { in: internal/data/schema }
+  version: { in: version }
+  metrics: { in: internal/metrics }
+  internal: { in: internal/* }
+
+deps:
+  internal:
+    mayDependOn:
+      - pkg
+      - core
+      - internal
+  main:
+    mayDependOn:
+      - main
+      - pkg
+      - api
+      - core
+      - services
+      - schema
+      - version
+      - metrics
+      - gateways
+      - internal
+  core:
+    mayDependOn:
+      - pkg
+      - core
+
+  services:
+    mayDependOn:
+      - pkg
+      - core
+      - services
+      - stores
+      - qobjects
+      - gateways
+      - metrics
+  stores:
+    mayDependOn:
+      - pkg
+      - core
+      - metrics
+      - stores
+  qobjects:
+    mayDependOn:
+      - pkg
+      - core
+      - metrics
+      - qobjects
+  gateways:
+    mayDependOn:
+      - pkg
+      - core
+      - gateways
+      - metrics
+      - internal
+  api:
+    mayDependOn:
+      - pkg
+      - api
+      - core
+      - services
+      - metrics
+      - internal
+  pkg:
+    mayDependOn:
+      - pkg
